@@ -1,0 +1,20 @@
+{
+  "name": "MARKET TERMINAL — 投資情報ダッシュボード",
+  "short_name": "MarketTerm",
+  "description": "ローカル＆GitHub Pages対応・ブルームバーグ風投資情報ダッシュボード",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

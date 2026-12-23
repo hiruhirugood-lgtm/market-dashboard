@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B0F19" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MarketTerm" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="apple-touch-icon" href="./icon.svg" />
+  <title>MARKET TERMINAL — 投資情報ダッシュボード</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-base: #0B0F19;
+      --bg-elevated: rgba(15, 23, 42, 0.72);
+      --bg-card: rgba(17, 25, 43, 0.80);
+      --bg-card-hover: rgba(25, 36, 61, 0.90);
+      --bg-subtle: rgba(148, 163, 184, 0.06);
+      --border: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #F1F5F9;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --amber: #F59E0B;
+      --up: #00E396;
+      --up-bg: rgba(0, 227, 150, 0.12);
+      --up-border: rgba(0, 227, 150, 0.30);
+      --down: #FF4560;
+      --down-bg: rgba(255, 69, 96, 0.12);
+      --down-border: rgba(255, 69, 96, 0.30);
+      --flat: #94A3B8;
+      --font-sans: "Inter", "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Meiryo", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --radius: 10px;
+      --radius-sm: 6px;
+      --shadow: 0 8px 32px rgba(2, 6, 23, 0.48);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      max-width: 100%;
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 90% 55% at 15% -10%, rgba(56, 189, 248, 0.08), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 90% 0%, rgba(0, 227, 150, 0.05), transparent 55%),
+        radial-gradient(ellipse 80% 60% at 50% 105%, rgba(245, 158, 11, 0.04), transparent 60%);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Ultra-thin custom dark scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.22);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.38);
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 1920px;
+      width: 100%;
+      margin: 0 auto;
+      overflow-x: hidden;
+    }
+
+    /* ===== Header ===== */
+    .terminal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 14px;
+      background: rgba(8, 12, 22, 0.88);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--up);
+      box-shadow: 0 0 10px var(--up);
+      animation: pulse 2.2s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.86); }
+    }
+
+    .brand-title {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-title span {
+      color: var(--amber);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      border-left: 1px solid var(--border);
+      padding-left: 10px;
+      white-space: nowrap;
+    }
+
+    .header-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .clock-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .clock-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .clock-label {
+      color: var(--text-dim);
+      font-weight: 600;
+      font-size: 10px;
+    }
+
+    .clock-val {
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .clock-sep {
+      width: 1px;
+      height: 11px;
+      background: var(--border);
+    }
+
+    .updated-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      font-size: 11px;
+      color: #FCD34D;
+      white-space: nowrap;
+    }
+
+    .updated-badge.stale {
+      background: var(--down-bg);
+      border-color: var(--down-border);
+      color: #FDA4AF;
+    }
+
+    .updated-badge strong {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+    }
+
+    .btn-reload {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-soft);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7DD3FC;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .btn-reload:hover {
+      background: rgba(56, 189, 248, 0.24);
+      border-color: rgba(56, 189, 248, 0.6);
+      color: #E0F2FE;
+      transform: translateY(-0.5px);
+    }
+
+    .btn-reload:active {
+      transform: translateY(0);
+    }
+
+    /* ===== Ticker Tape Strip ===== */
+    .ticker-strip {
+      background: rgba(9, 13, 24, 0.92);
+      border-bottom: 1px solid var(--border);
+      min-height: 46px;
+      overflow: hidden;
+    }
+
+    .ticker-strip .tradingview-widget-container {
+      width: 100%;
+    }
+
+    /* ===== Main 3-Column Grid ===== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(380px, 1.32fr) minmax(360px, 1.08fr) minmax(320px, 0.88fr);
+      gap: 10px;
+      padding: 10px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* ===== Glass Panel ===== */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-elevated);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.55);
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .panel-title::before {
+      content: "";
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      border-radius: 2px;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+    }
+
+    .panel-title.amber::before {
+      background: var(--amber);
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.6);
+    }
+
+    .panel-title.emerald::before {
+      background: var(--up);
+      box-shadow: 0 0 8px rgba(0, 227, 150, 0.6);
+    }
+
+    .panel-body {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== Tabs & Segmented Controls ===== */
+    .tab-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      background: rgba(2, 6, 23, 0.45);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .tab-btn.active {
+      color: #0B0F19;
+      background: var(--accent);
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.35);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.16);
+      color: inherit;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(11, 15, 25, 0.22);
+    }
+
+    /* Chart symbol bar */
+    .chart-symbol-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 3px;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 13, 24, 0.45);
+    }
+
+    .sym-btn {
+      padding: 2.5px 6.5px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .sym-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--border);
+      background: var(--bg-subtle);
+    }
+
+    .sym-btn.active {
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.14);
+    }
+
+    /* Fixed/flexible widget heights */
+    .heatmap-host,
+    .chart-host,
+    .calendar-host {
+      flex: 0 0 auto;
+      position: relative;
+      width: 100%;
+    }
+
+    .heatmap-host {
+      height: 430px;
+      max-height: 430px;
+      overflow: hidden;
+    }
+
+    .chart-host {
+      height: 410px;
+      overflow: hidden;
+    }
+
+    .calendar-host {
+      height: 430px;
+      overflow: hidden;
+    }
+
+    .widget-slot {
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .heatmap-host > .widget-slot,
+    .chart-host > .widget-slot,
+    .calendar-host > .widget-slot {
+      position: absolute;
+      inset: 0;
+    }
+
+    .heatmap-host.is-jp-native > .widget-slot {
+      position: static;
+      height: 100%;
+    }
+
+    .widget-slot .tradingview-widget-container,
+    .widget-slot .tradingview-widget-container__widget,
+    .widget-slot iframe {
+      width: 100% !important;
+      height: 100% !important;
+      display: block;
+    }
+
+    /* ===== Native JP Stocks Heatmap ===== */
+    .jp-heatmap {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      padding: 6px 8px;
+      gap: 5px;
+      overflow-y: auto;
+    }
+
+    .jp-hm-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      flex: 1;
+      min-height: 0;
+      align-content: stretch;
+    }
+
+    .jp-sector {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 4px 5px 5px;
+      border-radius: 6px;
+      background: rgba(2, 6, 23, 0.42);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      min-width: 0;
+    }
+
+    .jp-sector.wide {
+      grid-column: 1 / -1;
+    }
+
+    .jp-sector-title {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .jp-sector-tiles {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+      gap: 3px;
+      flex: 1;
+    }
+
+    .jp-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 4px 2px;
+      border-radius: 4px;
+      text-decoration: none;
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      transition: transform 0.12s ease, filter 0.12s ease, border-color 0.12s ease;
+      min-height: 44px;
+      line-height: 1.15;
+    }
+
+    .jp-tile:hover {
+      transform: scale(1.03);
+      filter: brightness(1.16);
+      border-color: rgba(255, 255, 255, 0.45);
+      z-index: 2;
+    }
+
+    .jp-tile-code {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      opacity: 0.78;
+    }
+
+    .jp-tile-name {
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .jp-tile-pct {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      margin-top: 1px;
+    }
+
+    .jp-tile-price {
+      font-family: var(--font-mono);
+      font-size: 8.5px;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .jp-hm-legend {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 9.5px;
+      color: var(--text-dim);
+      padding-top: 2px;
+      flex-wrap: wrap;
+    }
+
+    .jp-scale {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--font-mono);
+    }
+
+    .jp-scale-bar {
+      width: 96px;
+      height: 7px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #991B1B 0%, #3F1D2E 32%, #1E293B 50%, #065F46 72%, #00C885 100%);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+
+    /* ===== News Feed (Center Column) ===== */
+    .news-panel {
+      height: 896px;
+    }
+
+    .news-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(9, 13, 24, 0.38);
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      color: var(--text-dim);
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 5px 52px 5px 28px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.55);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .search-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .search-input:focus {
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.12);
+    }
+
+    .search-kbd {
+      position: absolute;
+      right: 8px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      background: var(--bg-subtle);
+      pointer-events: none;
+    }
+
+    .news-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .news-card {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .news-card:hover {
+      background: var(--bg-card-hover);
+      border-color: rgba(56, 189, 248, 0.38);
+      transform: translateX(1px);
+    }
+
+    .news-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .news-badges {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .src-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 3px;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .src-reuters { background: rgba(249, 115, 22, 0.16); color: #FDBA74; border-color: rgba(249, 115, 22, 0.35); }
+    .src-nikkei  { background: rgba(56, 189, 248, 0.15); color: #7DD3FC; border-color: rgba(56, 189, 248, 0.35); }
+    .src-nhk_econ, .src-nhk_pol, .src-nhk_world { background: rgba(16, 185, 129, 0.15); color: #6EE7B7; border-color: rgba(16, 185, 129, 0.32); }
+    .src-yahoo_jp, .src-yahoo_econ, .src-yahoo_world, .src-yahoo_us { background: rgba(168, 85, 247, 0.16); color: #D8B4FE; border-color: rgba(168, 85, 247, 0.35); }
+    .src-cnbc    { background: rgba(250, 204, 21, 0.14); color: #FDE047; border-color: rgba(250, 204, 21, 0.32); }
+    .src-default { background: rgba(148, 163, 184, 0.14); color: #CBD5E1; border-color: var(--border); }
+
+    .cat-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--text-dim);
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      white-space: nowrap;
+    }
+
+    .news-time {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .news-time .rel {
+      color: var(--accent);
+      margin-right: 5px;
+      font-weight: 600;
+    }
+
+    .news-headline {
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.48;
+      color: var(--text-primary);
+    }
+
+    .news-card:hover .news-headline {
+      color: #BAE6FD;
+    }
+
+    .news-summary {
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .empty-state {
+      margin: 24px 12px;
+      padding: 20px 16px;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border-strong);
+      background: rgba(2, 6, 23, 0.45);
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text-primary);
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    .empty-state code {
+      font-family: var(--font-mono);
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* ===== Right Column: Index Summary Grid ===== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+      padding: 9px;
+      overflow-y: auto;
+      max-height: 416px;
+    }
+
+    .quote-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 8px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: left;
+      width: 100%;
+      color: inherit;
+      font-family: inherit;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-tile::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2.5px;
+      background: var(--flat);
+      opacity: 0.7;
+    }
+
+    .quote-tile.is-up::before { background: var(--up); }
+    .quote-tile.is-down::before { background: var(--down); }
+
+    .quote-tile:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-1px);
+    }
+
+    .quote-tile.active {
+      border-color: rgba(245, 158, 11, 0.65);
+      background: rgba(245, 158, 11, 0.08);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+
+    .tile-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tile-name {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tile-cat {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      color: var(--text-dim);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .tile-price {
+      font-family: var(--font-mono);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+
+    .tile-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .tile-delta {
+      display: inline-flex;
+      flex-direction: column;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .tile-pct {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tile-chg {
+      font-size: 10px;
+      opacity: 0.86;
+    }
+
+    .is-up .tile-pct, .is-up .tile-chg { color: var(--up); }
+    .is-down .tile-pct, .is-down .tile-chg { color: var(--down); }
+    .is-flat .tile-pct, .is-flat .tile-chg { color: var(--flat); }
+
+    .tile-spark {
+      width: 58px;
+      height: 24px;
+      flex-shrink: 0;
+      overflow: visible;
+    }
+
+    /* Footer */
+    .terminal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(8, 12, 22, 0.78);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      flex-wrap: wrap;
+    }
+
+    .terminal-footer strong {
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Mobile-only status bar & bottom navigation (hidden on >= 768px) */
+    .mobile-status-bar {
+      display: none;
+    }
+
+    .bottom-nav {
+      display: none;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1320px) and (min-width: 1024px) {
+      .main-grid {
+        grid-template-columns: minmax(310px, 1.28fr) minmax(300px, 1.06fr) minmax(270px, 0.88fr);
+        gap: 8px;
+        padding: 8px;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    /* Tablet layout: 768px – 1023px */
+    @media (max-width: 1023.98px) and (min-width: 768px) {
+      .main-grid {
+        grid-template-columns: minmax(320px, 1.1fr) minmax(300px, 1fr);
+      }
+      .column-right {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+      .summary-grid {
+        max-height: 430px;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+
+    /* Mobile App UI: < 768px */
+    @media (max-width: 767.98px) {
+      .terminal-header {
+        padding: 6px 10px;
+        padding-top: calc(6px + env(safe-area-inset-top, 0px));
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+      .brand-sub {
+        display: none;
+      }
+      .brand-title {
+        font-size: 12.5px;
+        letter-spacing: 0.08em;
+      }
+      .header-meta {
+        flex-wrap: nowrap;
+        gap: 6px;
+      }
+      .header-meta .clock-group,
+      .header-meta .updated-badge {
+        display: none;
+      }
+      .btn-reload {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 0 12px;
+        font-size: 12px;
+        justify-content: center;
+      }
+
+      .ticker-strip {
+        min-height: 46px;
+      }
+
+      .mobile-status-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: var(--radius-sm);
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        flex-wrap: wrap;
+        width: 100%;
+      }
+      .mobile-status-bar .clock-group {
+        padding: 3px 8px;
+        font-size: 11px;
+      }
+      .mobile-status-bar .updated-badge {
+        padding: 3px 8px;
+        font-size: 10.5px;
+      }
+
+      .main-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 8px 8px calc(74px + env(safe-area-inset-bottom, 0px));
+        width: 100%;
+      }
+      .column {
+        display: contents;
+      }
+
+      /* Hide all mobile-tabbed panels unless active */
+      body[data-active-tab] .mobile-status-bar,
+      body[data-active-tab] [data-mobile-panel] {
+        display: none;
+      }
+      body[data-active-tab="indices"] .mobile-status-bar,
+      body[data-active-tab="indices"] [data-mobile-panel="indices"] {
+        display: flex;
+      }
+      body[data-active-tab="news"] [data-mobile-panel="news"] {
+        display: flex;
+      }
+      body[data-active-tab="market"] [data-mobile-panel="market"] {
+        display: flex;
+      }
+      body[data-active-tab="calendar"] [data-mobile-panel="calendar"] {
+        display: flex;
+      }
+
+      .panel-header {
+        padding: 8px 10px;
+      }
+
+      .tab-btn {
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 12px;
+        justify-content: center;
+      }
+
+      .sym-btn {
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 12px;
+      }
+
+      .chart-symbol-bar {
+        gap: 4px;
+        padding: 6px 8px;
+        overflow-x: auto;
+        flex-wrap: nowrap;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      .heatmap-host {
+        height: 360px;
+        max-height: 360px;
+      }
+      .heatmap-host.is-jp-native {
+        height: auto;
+        max-height: none;
+        overflow: visible;
+      }
+      .heatmap-host.is-jp-native > .widget-slot {
+        position: static;
+        height: auto;
+      }
+      .jp-heatmap {
+        padding: 8px;
+        gap: 6px;
+        overflow-y: visible;
+        height: auto;
+      }
+      .jp-hm-grid {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+      .jp-sector-title {
+        font-size: 11px;
+      }
+      .jp-sector-tiles {
+        grid-template-columns: repeat(auto-fit, minmax(102px, 1fr));
+        gap: 5px;
+      }
+      .jp-tile {
+        min-height: 58px;
+        padding: 6px 4px;
+        line-height: 1.25;
+      }
+      .jp-tile-code {
+        font-size: 9.5px;
+      }
+      .jp-tile-name {
+        font-size: 11.5px;
+      }
+      .jp-tile-pct {
+        font-size: 12px;
+      }
+      .jp-tile-price {
+        font-size: 10px;
+      }
+
+      .chart-host {
+        height: 340px;
+      }
+
+      .calendar-host {
+        height: 480px;
+        min-height: 420px;
+        max-height: calc(100dvh - 190px);
+      }
+
+      .news-panel {
+        height: auto;
+        min-height: calc(100dvh - 210px);
+      }
+      .news-toolbar .tab-group {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+      }
+      .search-input {
+        font-size: 16px;
+        min-height: 44px;
+        padding: 8px 12px 8px 32px;
+      }
+      .search-icon {
+        left: 11px;
+        font-size: 14px;
+      }
+      .search-kbd {
+        display: none;
+      }
+      .news-list {
+        overflow-y: visible;
+        padding: 8px;
+        gap: 8px;
+      }
+      .news-card {
+        padding: 10px 12px;
+      }
+      .news-headline {
+        font-size: 13.5px;
+      }
+      .news-summary {
+        font-size: 12px;
+      }
+
+      .summary-grid {
+        max-height: none;
+        overflow: visible;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        padding: 8px;
+      }
+      .quote-tile {
+        min-height: 92px;
+        padding: 10px 9px;
+      }
+      .tile-price {
+        font-size: 14px;
+      }
+      .tile-spark {
+        width: 48px;
+        height: 22px;
+      }
+
+      .terminal-footer {
+        display: none;
+      }
+
+      /* Fixed Bottom Navigation Bar */
+      .bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 60;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        background: rgba(8, 12, 22, 0.94);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border-top: 1px solid var(--border-strong);
+        padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+        box-shadow: 0 -8px 24px rgba(2, 6, 23, 0.55);
+      }
+      .bottom-nav-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-height: 52px;
+        padding: 4px 2px;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        color: var(--text-muted);
+        font-family: var(--font-sans);
+        font-size: 10.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: color 0.14s ease, background 0.14s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .bottom-nav-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.9;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .bottom-nav-btn.active {
+        color: var(--accent);
+        background: rgba(56, 189, 248, 0.12);
+      }
+    }
+  </style>
+</head>
+<body data-active-tab="indices">
+  <div class="app-shell">
+    <!-- ===== Header ===== -->
+    <header class="terminal-header">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <div class="brand-title">MARKET <span>TERMINAL</span></div>
+        <div class="brand-sub">LOCAL INVESTMENT DASHBOARD</div>
+      </div>
+
+      <div class="header-meta">
+        <div class="clock-group" aria-label="現在時刻">
+          <span class="clock-item">
+            <span class="clock-label">TYO</span>
+            <span class="clock-val" id="clockJst">--:--:--</span>
+          </span>
+          <span class="clock-sep" aria-hidden="true"></span>
+          <span class="clock-item">
+            <span class="clock-label">NYC</span>
+            <span class="clock-val" id="clockNy">--:--:--</span>
+          </span>
+        </div>
+
+        <div class="updated-badge" id="updatedBadge" title="market_data.js の更新日時">
+          <span>最終更新:</span>
+          <strong id="updatedAtText">未取得</strong>
+        </div>
+
+        <button type="button" class="btn-reload" id="reloadBtn" title="画面をリロードして最新データを反映">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+          画面リロード
+        </button>
+      </div>
+    </header>
+
+    <!-- ===== Top Ticker Tape ===== -->
+    <section class="ticker-strip" aria-label="主要指標ティッカーテープ">
+      <div id="tvTickerTape" class="widget-slot"></div>
+    </section>
+
+    <!-- ===== Main 3-Column Layout ===== -->
+    <main class="main-grid">
+      <!-- Mobile-only Status Bar (shown inside '指数' tab on < 768px) -->
+      <div class="mobile-status-bar" aria-label="現在時刻と更新日時">
+        <div class="clock-group" aria-label="現在時刻">
+          <span class="clock-item">
+            <span class="clock-label">TYO</span>
+            <span class="clock-val" id="clockJstMobile">--:--:--</span>
+          </span>
+          <span class="clock-sep" aria-hidden="true"></span>
+          <span class="clock-item">
+            <span class="clock-label">NYC</span>
+            <span class="clock-val" id="clockNyMobile">--:--:--</span>
+          </span>
+        </div>
+        <div class="updated-badge" id="updatedBadgeMobile">
+          <span>更新:</span>
+          <strong id="updatedAtTextMobile">未取得</strong>
+        </div>
+      </div>
+
+      <!-- Left Column: Heatmap + Advanced Chart -->
+      <div class="column column-left">
+        <section class="panel" id="panelHeatmap" data-mobile-panel="market" aria-label="市場ヒートマップ">
+          <div class="panel-header">
+            <h2 class="panel-title">市場ヒートマップ</h2>
+            <div class="tab-group" role="tablist" aria-label="ヒートマップ市場切替">
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-heatmap="SPX500">S&amp;P 500</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-heatmap="AllJP">日本株</button>
+            </div>
+          </div>
+          <div class="panel-body heatmap-host" id="heatmapHost">
+            <div id="tvHeatmap" class="widget-slot"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="panelChart" data-mobile-panel="market" aria-label="主要指数チャート">
+          <div class="panel-header">
+            <h2 class="panel-title amber">主要指数チャート</h2>
+            <span id="chartActiveLabel" style="font-family: var(--font-mono); font-size: 11px; color: var(--amber); font-weight: 600;">FOREXCOM:JP225</span>
+          </div>
+          <div class="chart-symbol-bar" id="chartSymbolBar" role="tablist" aria-label="チャート銘柄選択"></div>
+          <div class="panel-body chart-host">
+            <div id="tvChart" class="widget-slot"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Center Column: Latest News Feed -->
+      <div class="column column-center">
+        <section class="panel news-panel" id="panelNews" data-mobile-panel="news" aria-label="最新ニュースフィード">
+          <div class="panel-header">
+            <h2 class="panel-title emerald">最新ニュースフィード</h2>
+            <span id="newsMetaCount" style="font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); font-variant-numeric: tabular-nums;">0件</span>
+          </div>
+          <div class="news-toolbar">
+            <div class="tab-group" id="newsTabs" role="tablist" aria-label="ニュースカテゴリ">
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-cat="all">すべて <span class="tab-count" id="cntAll">0</span></button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cat="markets">株式・市場 <span class="tab-count" id="cntMarkets">0</span></button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cat="economy">経済・金融 <span class="tab-count" id="cntEconomy">0</span></button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-cat="politics">政治・国際 <span class="tab-count" id="cntPolitics">0</span></button>
+            </div>
+            <div class="search-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input
+                type="search"
+                id="newsSearch"
+                class="search-input"
+                placeholder="キーワードで絞り込み（例: 日経, FRB, 半導体, ロイター）"
+                aria-label="ニュース検索"
+              />
+              <span class="search-kbd" aria-hidden="true">/</span>
+            </div>
+          </div>
+          <div class="news-list" id="newsList"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Economic Calendar + Index Summary Cards -->
+      <div class="column column-right">
+        <section class="panel" id="panelCalendar" data-mobile-panel="calendar" aria-label="経済指標カレンダー">
+          <div class="panel-header">
+            <h2 class="panel-title">経済指標カレンダー</h2>
+            <div class="tab-group" role="tablist" aria-label="重要度フィルタ">
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-imp="-1,0,1">すべて</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-imp="1">重要のみ</button>
+            </div>
+          </div>
+          <div class="panel-body calendar-host">
+            <div id="tvCalendar" class="widget-slot"></div>
+          </div>
+        </section>
+
+        <section class="panel" id="panelSummary" data-mobile-panel="indices" aria-label="主要指数サマリー">
+          <div class="panel-header">
+            <h2 class="panel-title amber">主要指数サマリー</h2>
+            <span style="font-size: 10px; color: var(--text-dim);">クリックでチャート切替</span>
+          </div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </section>
+      </div>
+    </main>
+
+    <!-- ===== Mobile Bottom Navigation (< 768px) ===== -->
+    <nav class="bottom-nav" id="bottomNav" aria-label="モバイルナビゲーション">
+      <button type="button" class="bottom-nav-btn active" data-tab="indices" aria-selected="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <polyline points="22 7 13.5 15.5 8.5 10.5 2 17" />
+          <polyline points="16 7 22 7 22 13" />
+        </svg>
+        <span>指数</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="news" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2" />
+          <path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6Z" />
+        </svg>
+        <span>ニュース</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="market" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="11" rx="1" />
+          <rect x="14" y="18" width="7" height="3" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+        </svg>
+        <span>市場</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-tab="calendar" aria-selected="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="18" rx="2" />
+          <line x1="16" y1="2" x2="16" y2="6" />
+          <line x1="8" y1="2" x2="8" y2="6" />
+          <line x1="3" y1="10" x2="21" y2="10" />
+        </svg>
+        <span>指標</span>
+      </button>
+    </nav>
+
+    <!-- ===== Footer ===== -->
+    <footer class="terminal-footer">
+      <div>データ更新: <strong>update.bat</strong> を実行後、「画面リロード」をクリック（APIキー不要・ローカル完結）</div>
+      <div>Charts &amp; Widgets by <strong>TradingView</strong> &nbsp;|&nbsp; Data Engine: <strong id="engineInfo">--</strong></div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const isHttpOrigin =
+        window.location.protocol === "http:" ||
+        window.location.protocol === "https:";
+      const mobileMq = window.matchMedia("(max-width: 767.98px)");
+
+      function isMobileMode() {
+        return mobileMq.matches;
+      }
+
+      const TICKER_SYMBOLS = [
+        { proName: "FOREXCOM:JP225", title: "日経平均" },
+        { proName: "FOREXCOM:SPXUSD", title: "S&P 500" },
+        { proName: "FOREXCOM:NSXUSD", title: "NASDAQ" },
+        { proName: "NASDAQ:SOXX", title: "SOX半導体" },
+        { proName: "FX:USDJPY", title: "ドル円" },
+        { proName: "FRED:DGS10", title: "米10年債利回り" },
+        { proName: "TVC:GOLD", title: "金 (Gold)" },
+        { proName: "TVC:USOIL", title: "WTI原油" },
+        { proName: "CAPITALCOM:VIX", title: "VIX指数" }
+      ];
+
+      const CHART_SYMBOLS = [
+        { label: "日経平均", tv: "FOREXCOM:JP225" },
+        { label: "S&P500", tv: "FOREXCOM:SPXUSD" },
+        { label: "NASDAQ", tv: "FOREXCOM:NSXUSD" },
+        { label: "SOX", tv: "NASDAQ:SOXX" },
+        { label: "NYダウ", tv: "FOREXCOM:DJI" },
+        { label: "ドル円", tv: "FX:USDJPY" },
+        { label: "米10年債", tv: "FRED:DGS10" },
+        { label: "金", tv: "TVC:GOLD" },
+        { label: "原油", tv: "TVC:USOIL" },
+        { label: "VIX", tv: "CAPITALCOM:VIX" }
+      ];
+
+      const CATEGORY_LABELS = {
+        markets: "株式・市場",
+        economy: "経済・金融",
+        politics: "政治・国際"
+      };
+
+      let activeChartTvSymbol = "FOREXCOM:JP225";
+      let activeHeatmapSource = "SPX500";
+      let activeCalendarImp = "-1,0,1";
+      let activeNewsCategory = "all";
+      let activeSearchQuery = "";
+      let activeMobileTab = "indices";
+      let currentMarketData = null;
+      const mountedWidgets = {
+        heatmap: false,
+        chart: false,
+        calendar: false
+      };
+
+      function loadMarketDataScript(onDone) {
+        const prevData = window.MARKET_DATA || currentMarketData || null;
+        const oldScript = document.getElementById("marketDataScript");
+        if (oldScript && oldScript.parentNode) {
+          oldScript.parentNode.removeChild(oldScript);
+        }
+        const script = document.createElement("script");
+        script.id = "marketDataScript";
+        script.charset = "utf-8";
+        script.src = isHttpOrigin
+          ? "./market_data.js?v=" + Date.now()
+          : "./market_data.js";
+        script.onload = function () {
+          currentMarketData = window.MARKET_DATA || prevData;
+          onDone(currentMarketData, true);
+        };
+        script.onerror = function () {
+          currentMarketData = prevData;
+          onDone(currentMarketData, false);
+        };
+        document.body.appendChild(script);
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeUrl(url) {
+        if (!url) return "#";
+        const trimmed = String(url).trim();
+        if (trimmed.startsWith("https://") || trimmed.startsWith("http://")) {
+          return trimmed;
+        }
+        return "#";
+      }
+
+      /* ===== TradingView Embed Helper ===== */
+      function mountTradingViewWidget(containerId, scriptSrc, configObj) {
+        const host = document.getElementById(containerId);
+        if (!host) return;
+        host.innerHTML = "";
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "tradingview-widget-container";
+        wrapper.style.width = "100%";
+        wrapper.style.height = "100%";
+
+        const inner = document.createElement("div");
+        inner.className = "tradingview-widget-container__widget";
+        inner.style.width = "100%";
+        inner.style.height = "100%";
+        wrapper.appendChild(inner);
+
+        const script = document.createElement("script");
+        script.type = "text/javascript";
+        script.src = scriptSrc;
+        script.async = true;
+        script.text = JSON.stringify(configObj);
+        wrapper.appendChild(script);
+
+        host.appendChild(wrapper);
+      }
+
+      function renderTickerTape() {
+        mountTradingViewWidget(
+          "tvTickerTape",
+          "https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js",
+          {
+            symbols: TICKER_SYMBOLS,
+            showSymbolLogo: true,
+            isTransparent: true,
+            displayMode: "adaptive",
+            colorTheme: "dark",
+            locale: "ja"
+          }
+        );
+      }
+
+      function getHeatmapColor(pct) {
+        const clamped = Math.max(-4, Math.min(4, Number(pct) || 0));
+        if (Math.abs(clamped) < 0.05) return "#1E293B";
+        if (clamped > 0) {
+          const t = clamped / 4;
+          const r = Math.round(16 + (0 - 16) * t);
+          const g = Math.round(68 + (182 - 68) * t);
+          const b = Math.round(52 + (120 - 52) * t);
+          return "rgb(" + r + "," + g + "," + b + ")";
+        }
+        const t = Math.abs(clamped) / 4;
+        const r = Math.round(74 + (205 - 74) * t);
+        const g = Math.round(30 + (34 - 30) * t);
+        const b = Math.round(42 + (58 - 42) * t);
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+
+      function renderJpHeatmap() {
+        const host = document.getElementById("tvHeatmap");
+        if (!host) return;
+        const data = window.MARKET_DATA || null;
+        const stocks = data && Array.isArray(data.jp_stocks) ? data.jp_stocks : [];
+        if (stocks.length === 0) {
+          host.innerHTML =
+            '<div class="empty-state">' +
+            "<h3>日本株ヒートマップデータ未取得</h3>" +
+            "<p><code>update.bat</code> を実行して東証主力20銘柄のデータを取得してください。</p>" +
+            "</div>";
+          return;
+        }
+
+        const groups = {};
+        stocks.forEach((s) => {
+          const sec = s.sector || "その他";
+          if (!groups[sec]) groups[sec] = [];
+          groups[sec].push(s);
+        });
+
+        const sectorOrder = ["電機・半導体", "情報・通信", "商社・小売", "自動車・重工", "金融", "医薬・素材"];
+        const orderedKeys = sectorOrder.filter((k) => groups[k]).concat(Object.keys(groups).filter((k) => !sectorOrder.includes(k)));
+
+        const sectorsHtml = orderedKeys
+          .map((sec) => {
+            const list = groups[sec];
+            const isWide = list.length >= 4;
+            const avg = list.reduce((acc, x) => acc + (Number(x.change_pct) || 0), 0) / list.length;
+            const avgSign = avg > 0 ? "+" : "";
+            const avgColor = avg > 0.01 ? "var(--up)" : avg < -0.01 ? "var(--down)" : "var(--flat)";
+
+            const tilesHtml = list
+              .map((s) => {
+                const pct = Number(s.change_pct) || 0;
+                const chg = Number(s.change) || 0;
+                const sign = pct > 0 ? "+" : "";
+                const bg = getHeatmapColor(pct);
+                const flexGrow = Math.max(1, Number(s.weight) || 1.2).toFixed(1);
+                const title =
+                  s.code + " " + s.name +
+                  " | 現在値: ¥" + fmtNumber(s.price, 1) +
+                  " | 前日比: " + sign + fmtNumber(chg, 1) +
+                  " (" + sign + pct.toFixed(2) + "%)" +
+                  " | 前日終値: ¥" + fmtNumber(s.prev_close, 1);
+
+                return (
+                  '<a class="jp-tile" href="' + escapeHtml(safeUrl(s.url)) + '" target="_blank" rel="noopener noreferrer" ' +
+                  'style="background:' + bg + '; flex:' + flexGrow + ' 1 82px;" title="' + escapeHtml(title) + '">' +
+                  '<span class="jp-tile-code">' + escapeHtml(s.code) + "</span>" +
+                  '<span class="jp-tile-name">' + escapeHtml(s.short || s.name) + "</span>" +
+                  '<span class="jp-tile-pct">' + sign + pct.toFixed(2) + "%</span>" +
+                  '<span class="jp-tile-price">¥' + fmtNumber(s.price, 0) + "</span>" +
+                  "</a>"
+                );
+              })
+              .join("");
+
+            return (
+              '<div class="jp-sector' + (isWide ? " wide" : "") + '">' +
+              '<div class="jp-sector-title"><span>' + escapeHtml(sec) + '</span><span style="font-family:var(--font-mono);color:' + avgColor + ';">' + avgSign + avg.toFixed(2) + "%</span></div>" +
+              '<div class="jp-sector-tiles">' + tilesHtml + "</div>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        host.innerHTML =
+          '<div class="jp-heatmap">' +
+          '<div class="jp-hm-grid">' + sectorsHtml + "</div>" +
+          '<div class="jp-hm-legend">' +
+          "<span>東証主力20銘柄・実データ（クリックでYahoo!ファイナンス詳細）</span>" +
+          '<span class="jp-scale"><span>-4%</span><span class="jp-scale-bar"></span><span>+4%</span></span>' +
+          "</div>" +
+          "</div>";
+      }
+
+      function renderHeatmap(dataSource) {
+        activeHeatmapSource = dataSource;
+        const hmHost = document.getElementById("heatmapHost");
+        if (hmHost) {
+          hmHost.classList.toggle("is-jp-native", dataSource === "AllJP");
+        }
+        if (dataSource === "AllJP") {
+          mountedWidgets.heatmap = true;
+          renderJpHeatmap();
+          return;
+        }
+        mountedWidgets.heatmap = true;
+        mountTradingViewWidget(
+          "tvHeatmap",
+          "https://s3.tradingview.com/external-embedding/embed-widget-stock-heatmap.js",
+          {
+            exchanges: [],
+            dataSource: dataSource,
+            grouping: "sector",
+            blockSize: "market_cap_basic",
+            blockColor: "change",
+            locale: "ja",
+            symbolUrl: "",
+            colorTheme: "dark",
+            hasTopBar: false,
+            isDataSetEnabled: false,
+            isZoomEnabled: true,
+            hasSymbolTooltip: true,
+            isMonoSize: false,
+            width: "100%",
+            height: "100%"
+          }
+        );
+      }
+
+      function renderChart(tvSymbol) {
+        activeChartTvSymbol = tvSymbol;
+        const label = document.getElementById("chartActiveLabel");
+        if (label) label.textContent = tvSymbol;
+
+        document.querySelectorAll("#chartSymbolBar .sym-btn").forEach((btn) => {
+          btn.classList.toggle("active", btn.dataset.tv === tvSymbol);
+        });
+        document.querySelectorAll("#summaryGrid .quote-tile").forEach((tile) => {
+          tile.classList.toggle("active", tile.dataset.tv === tvSymbol);
+        });
+
+        mountedWidgets.chart = true;
+        mountTradingViewWidget(
+          "tvChart",
+          "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
+          {
+            autosize: true,
+            symbol: tvSymbol,
+            interval: "D",
+            timezone: "Asia/Tokyo",
+            theme: "dark",
+            style: "1",
+            locale: "ja",
+            backgroundColor: "rgba(11, 15, 25, 0)",
+            gridColor: "rgba(148, 163, 184, 0.08)",
+            allow_symbol_change: true,
+            calendar: false,
+            hide_top_toolbar: false,
+            hide_side_toolbar: true,
+            save_image: false,
+            support_host: "https://www.tradingview.com"
+          }
+        );
+      }
+
+      function renderCalendar(importanceFilter) {
+        activeCalendarImp = importanceFilter;
+        mountedWidgets.calendar = true;
+        mountTradingViewWidget(
+          "tvCalendar",
+          "https://s3.tradingview.com/external-embedding/embed-widget-events.js",
+          {
+            colorTheme: "dark",
+            isTransparent: true,
+            width: "100%",
+            height: "100%",
+            locale: "ja",
+            importanceFilter: importanceFilter,
+            countryFilter: "jp,us,eu,gb,cn"
+          }
+        );
+      }
+
+      function ensureVisibleWidgetsMounted() {
+        if (!isMobileMode()) {
+          if (!mountedWidgets.heatmap) renderHeatmap(activeHeatmapSource);
+          if (!mountedWidgets.chart) renderChart(activeChartTvSymbol);
+          if (!mountedWidgets.calendar) renderCalendar(activeCalendarImp);
+          return;
+        }
+        if (activeMobileTab === "market") {
+          if (!mountedWidgets.heatmap) renderHeatmap(activeHeatmapSource);
+          if (!mountedWidgets.chart) renderChart(activeChartTvSymbol);
+        } else if (activeMobileTab === "calendar") {
+          if (!mountedWidgets.calendar) renderCalendar(activeCalendarImp);
+        }
+      }
+
+      function setMobileTab(tabName, options) {
+        activeMobileTab = tabName;
+        document.body.dataset.activeTab = tabName;
+        document.querySelectorAll("#bottomNav .bottom-nav-btn").forEach((btn) => {
+          const isActive = btn.dataset.tab === tabName;
+          btn.classList.toggle("active", isActive);
+          btn.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+        if (!options || options.scrollTop !== false) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        requestAnimationFrame(() => {
+          requestAnimationFrame(ensureVisibleWidgetsMounted);
+        });
+      }
+
+      /* ===== Clocks ===== */
+      function updateClocks() {
+        const now = new Date();
+        const fmtJst = new Intl.DateTimeFormat("ja-JP", {
+          timeZone: "Asia/Tokyo",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+        const fmtNy = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false
+        });
+        const jstText = fmtJst.format(now);
+        const nyText = fmtNy.format(now);
+        ["clockJst", "clockJstMobile"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = jstText;
+        });
+        ["clockNy", "clockNyMobile"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = nyText;
+        });
+      }
+
+      /* ===== Relative Time ===== */
+      function formatRelativeTime(isoStr) {
+        if (!isoStr) return "";
+        const ts = Date.parse(isoStr);
+        if (Number.isNaN(ts)) return "";
+        const diffSec = Math.floor((Date.now() - ts) / 1000);
+        if (diffSec < 0) return "たった今";
+        if (diffSec < 60) return "1分未満前";
+        const diffMin = Math.floor(diffSec / 60);
+        if (diffMin < 60) return diffMin + "分前";
+        const diffHr = Math.floor(diffMin / 60);
+        if (diffHr < 24) return diffHr + "時間前";
+        const diffDay = Math.floor(diffHr / 24);
+        return diffDay + "日前";
+      }
+
+      /* ===== Sparkline SVG ===== */
+      function buildSparklineSvg(values, isUp, isFlat, uniqueId) {
+        if (!Array.isArray(values) || values.length < 2) {
+          return '<svg class="tile-spark" viewBox="0 0 60 24" aria-hidden="true"></svg>';
+        }
+        const nums = values.map(Number).filter((n) => Number.isFinite(n));
+        if (nums.length < 2) {
+          return '<svg class="tile-spark" viewBox="0 0 60 24" aria-hidden="true"></svg>';
+        }
+        const w = 60;
+        const h = 24;
+        const pad = 2;
+        const min = Math.min(...nums);
+        const max = Math.max(...nums);
+        const span = max - min || 1;
+
+        const pts = nums.map((v, i) => {
+          const x = (i / (nums.length - 1)) * w;
+          const y = pad + (1 - (v - min) / span) * (h - pad * 2);
+          return [x.toFixed(1), y.toFixed(1)];
+        });
+
+        const linePath = pts.map((p, i) => (i === 0 ? "M" : "L") + p[0] + "," + p[1]).join(" ");
+        const areaPath = linePath + " L" + w + "," + h + " L0," + h + " Z";
+        const stroke = isFlat ? "#94A3B8" : isUp ? "#00E396" : "#FF4560";
+        const gradId = "sg_" + uniqueId;
+
+        return (
+          '<svg class="tile-spark" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true">' +
+          '<defs><linearGradient id="' + gradId + '" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0%" stop-color="' + stroke + '" stop-opacity="0.32"/>' +
+          '<stop offset="100%" stop-color="' + stroke + '" stop-opacity="0.0"/>' +
+          "</linearGradient></defs>" +
+          '<path d="' + areaPath + '" fill="url(#' + gradId + ')"/>' +
+          '<path d="' + linePath + '" fill="none" stroke="' + stroke + '" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>' +
+          "</svg>"
+        );
+      }
+
+      /* ===== Format Number ===== */
+      function fmtNumber(val, decimals) {
+        const num = Number(val);
+        if (!Number.isFinite(num)) return "--";
+        return num.toLocaleString("en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+      }
+
+      /* ===== Render Summary Cards ===== */
+      function renderSummaryCards(data) {
+        const grid = document.getElementById("summaryGrid");
+        if (!grid) return;
+
+        const indices = data && Array.isArray(data.indices) ? data.indices : [];
+        if (indices.length === 0) {
+          grid.innerHTML =
+            '<div class="empty-state" style="grid-column: 1 / -1;">' +
+            "<h3>指数データ未取得</h3>" +
+            "<p><code>update.bat</code> を実行してから画面をリロードしてください。</p>" +
+            "</div>";
+          return;
+        }
+
+        grid.innerHTML = indices
+          .map((item, i) => {
+            const chg = Number(item.change) || 0;
+            const pct = Number(item.change_pct) || 0;
+            const decimals = Number.isInteger(item.decimals) ? item.decimals : 2;
+            const isFlat = Math.abs(chg) < 1e-9;
+            const isUp = chg > 0;
+            const stateClass = isFlat ? "is-flat" : isUp ? "is-up" : "is-down";
+            const activeClass = item.tv_symbol === activeChartTvSymbol ? "active" : "";
+            const sign = chg > 0 ? "+" : "";
+            const arrow = isFlat ? "▶" : isUp ? "▲" : "▼";
+            const prefix = item.prefix || "";
+            const suffix = item.suffix || "";
+
+            return (
+              '<button type="button" class="quote-tile ' + stateClass + " " + activeClass + '" ' +
+              'data-tv="' + escapeHtml(item.tv_symbol) + '" ' +
+              'title="' + escapeHtml(item.name) + " (" + escapeHtml(item.symbol) + ") 前日終値: " + escapeHtml(prefix + fmtNumber(item.prev_close, decimals) + suffix) + " / クリックでチャート切替" + '">' +
+              '<div class="tile-top">' +
+              '<span class="tile-name">' + escapeHtml(item.name) + "</span>" +
+              '<span class="tile-cat">' + escapeHtml(item.category || "") + "</span>" +
+              "</div>" +
+              '<div class="tile-price">' + escapeHtml(prefix) + fmtNumber(item.price, decimals) + escapeHtml(suffix) + "</div>" +
+              '<div class="tile-bottom">' +
+              '<div class="tile-delta">' +
+              '<span class="tile-pct">' + arrow + " " + sign + pct.toFixed(2) + "%</span>" +
+              '<span class="tile-chg">' + sign + fmtNumber(chg, decimals) + "</span>" +
+              "</div>" +
+              buildSparklineSvg(item.sparkline, isUp, isFlat, i) +
+              "</div>" +
+              "</button>"
+            );
+          })
+          .join("");
+
+        grid.querySelectorAll(".quote-tile").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tv = btn.dataset.tv;
+            if (!tv) return;
+            if (isMobileMode()) {
+              activeChartTvSymbol = tv;
+              mountedWidgets.chart = true;
+              setMobileTab("market", { scrollTop: false });
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  renderChart(tv);
+                  const chartPanel = document.getElementById("panelChart");
+                  if (chartPanel) {
+                    chartPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                });
+              });
+            } else {
+              renderChart(tv);
+            }
+          });
+        });
+      }
+
+      /* ===== Render News Feed ===== */
+      function renderNewsFeed(data) {
+        const listEl = document.getElementById("newsList");
+        const metaEl = document.getElementById("newsMetaCount");
+        if (!listEl) return;
+
+        if (!data || !Array.isArray(data.news)) {
+          listEl.innerHTML =
+            '<div class="empty-state">' +
+            "<h3>market_data.js が見つかりません</h3>" +
+            "<p>同じフォルダ内の <code>update.bat</code> をダブルクリックして最新ニュースと指数データを取得した後、「画面リロード」を押してください。</p>" +
+            "</div>";
+          if (metaEl) metaEl.textContent = "未取得";
+          return;
+        }
+
+        const allNews = data.news;
+        const cntAll = allNews.length;
+        const cntMarkets = allNews.filter((n) => n.category === "markets").length;
+        const cntEconomy = allNews.filter((n) => n.category === "economy").length;
+        const cntPolitics = allNews.filter((n) => n.category === "politics").length;
+
+        const setText = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = String(val);
+        };
+        setText("cntAll", cntAll);
+        setText("cntMarkets", cntMarkets);
+        setText("cntEconomy", cntEconomy);
+        setText("cntPolitics", cntPolitics);
+
+        const q = activeSearchQuery.trim().toLowerCase();
+        const filtered = allNews.filter((n) => {
+          if (activeNewsCategory !== "all" && n.category !== activeNewsCategory) return false;
+          if (!q) return true;
+          const hay = ((n.title || "") + " " + (n.source || "") + " " + (n.summary || "")).toLowerCase();
+          return hay.includes(q);
+        });
+
+        if (metaEl) {
+          metaEl.textContent = filtered.length + "件表示 / 全" + cntAll + "件";
+        }
+
+        if (filtered.length === 0) {
+          listEl.innerHTML =
+            '<div class="empty-state">' +
+            "<h3>該当するニュースがありません</h3>" +
+            "<p>カテゴリタブまたは検索キーワードを変更してください。</p>" +
+            "</div>";
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((item) => {
+            const srcKey = item.source_key || "default";
+            const srcClass = "src-" + srcKey;
+            const catLabel = CATEGORY_LABELS[item.category] || "ニュース";
+            const rel = formatRelativeTime(item.published_iso);
+            const displayTime = item.published_display || "";
+            const href = safeUrl(item.link);
+            const summaryHtml = item.summary
+              ? '<div class="news-summary">' + escapeHtml(item.summary) + "</div>"
+              : "";
+
+            return (
+              '<a class="news-card" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' +
+              '<div class="news-card-top">' +
+              '<div class="news-badges">' +
+              '<span class="src-badge ' + escapeHtml(srcClass) + '">' + escapeHtml(item.source || "NEWS") + "</span>" +
+              '<span class="cat-pill">' + escapeHtml(catLabel) + "</span>" +
+              "</div>" +
+              '<div class="news-time">' +
+              (rel ? '<span class="rel">' + escapeHtml(rel) + "</span>" : "") +
+              escapeHtml(displayTime) +
+              "</div>" +
+              "</div>" +
+              '<div class="news-headline">' + escapeHtml(item.title) + "</div>" +
+              summaryHtml +
+              "</a>"
+            );
+          })
+          .join("");
+      }
+
+      /* ===== Setup Controls ===== */
+      function initChartSymbolBar() {
+        const bar = document.getElementById("chartSymbolBar");
+        if (!bar) return;
+        bar.innerHTML = CHART_SYMBOLS.map(
+          (s) =>
+            '<button type="button" class="sym-btn ' + (s.tv === activeChartTvSymbol ? "active" : "") + '" ' +
+            'data-tv="' + escapeHtml(s.tv) + '">' + escapeHtml(s.label) + "</button>"
+        ).join("");
+        bar.querySelectorAll(".sym-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (btn.dataset.tv) renderChart(btn.dataset.tv);
+          });
+        });
+      }
+
+      function initTabsAndActions() {
+        // Reload button (cache-busting in-place reload on HTTP/HTTPS, full reload on file://)
+        const reloadBtn = document.getElementById("reloadBtn");
+        if (reloadBtn) {
+          reloadBtn.addEventListener("click", () => {
+            if (!isHttpOrigin) {
+              window.location.reload();
+              return;
+            }
+            reloadBtn.disabled = true;
+            const origHtml = reloadBtn.innerHTML;
+            reloadBtn.textContent = "更新中...";
+            loadMarketDataScript((freshData) => {
+              applyHeaderMeta(freshData);
+              renderSummaryCards(freshData);
+              renderNewsFeed(freshData);
+              if (activeHeatmapSource === "AllJP" && mountedWidgets.heatmap) {
+                renderJpHeatmap();
+              }
+              reloadBtn.disabled = false;
+              reloadBtn.innerHTML = origHtml;
+            });
+          });
+        }
+
+        // Mobile bottom navigation
+        document.querySelectorAll("#bottomNav .bottom-nav-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const tab = btn.dataset.tab;
+            if (tab) setMobileTab(tab);
+          });
+        });
+
+        // Re-check widget visibility on breakpoint/orientation change
+        if (mobileMq.addEventListener) {
+          mobileMq.addEventListener("change", () => {
+            requestAnimationFrame(ensureVisibleWidgetsMounted);
+          });
+        }
+
+        // Heatmap tabs
+        document.querySelectorAll("[data-heatmap]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-heatmap]").forEach((b) => {
+              b.classList.remove("active");
+              b.setAttribute("aria-selected", "false");
+            });
+            btn.classList.add("active");
+            btn.setAttribute("aria-selected", "true");
+            renderHeatmap(btn.dataset.heatmap);
+          });
+        });
+
+        // Calendar importance tabs
+        document.querySelectorAll("[data-imp]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("[data-imp]").forEach((b) => {
+              b.classList.remove("active");
+              b.setAttribute("aria-selected", "false");
+            });
+            btn.classList.add("active");
+            btn.setAttribute("aria-selected", "true");
+            renderCalendar(btn.dataset.imp);
+          });
+        });
+
+        // News category tabs
+        document.querySelectorAll("#newsTabs .tab-btn").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            document.querySelectorAll("#newsTabs .tab-btn").forEach((b) => {
+              b.classList.remove("active");
+              b.setAttribute("aria-selected", "false");
+            });
+            btn.classList.add("active");
+            btn.setAttribute("aria-selected", "true");
+            activeNewsCategory = btn.dataset.cat || "all";
+            renderNewsFeed(currentMarketData);
+          });
+        });
+
+        // News keyword search
+        const searchInput = document.getElementById("newsSearch");
+        if (searchInput) {
+          searchInput.addEventListener("input", () => {
+            activeSearchQuery = searchInput.value;
+            renderNewsFeed(currentMarketData);
+          });
+          document.addEventListener("keydown", (e) => {
+            if (e.key === "/" && document.activeElement !== searchInput && !e.ctrlKey && !e.metaKey && !e.altKey) {
+              e.preventDefault();
+              searchInput.focus();
+            } else if (e.key === "Escape" && document.activeElement === searchInput) {
+              searchInput.value = "";
+              activeSearchQuery = "";
+              searchInput.blur();
+              renderNewsFeed(currentMarketData);
+            }
+          });
+        }
+      }
+
+      function applyHeaderMeta(data) {
+        const updatedAtText = document.getElementById("updatedAtText");
+        const updatedBadge = document.getElementById("updatedBadge");
+        const updatedAtTextMobile = document.getElementById("updatedAtTextMobile");
+        const updatedBadgeMobile = document.getElementById("updatedBadgeMobile");
+        const engineInfo = document.getElementById("engineInfo");
+
+        if (data && data.updated_at) {
+          if (updatedAtText) updatedAtText.textContent = data.updated_at;
+          if (updatedBadge) updatedBadge.classList.remove("stale");
+          if (updatedAtTextMobile) updatedAtTextMobile.textContent = data.updated_at;
+          if (updatedBadgeMobile) updatedBadgeMobile.classList.remove("stale");
+          if (engineInfo) {
+            engineInfo.textContent = (data.meta && data.meta.engine) ? data.meta.engine : (data.generator || "local");
+          }
+        } else {
+          if (updatedAtText) updatedAtText.textContent = "未取得 (update.batを実行)";
+          if (updatedBadge) updatedBadge.classList.add("stale");
+          if (updatedAtTextMobile) updatedAtTextMobile.textContent = "未取得";
+          if (updatedBadgeMobile) updatedBadgeMobile.classList.add("stale");
+          if (engineInfo) engineInfo.textContent = "data missing";
+        }
+      }
+
+      /* ===== Bootstrap ===== */
+      function init(data) {
+        currentMarketData = data || null;
+        document.body.dataset.activeTab = activeMobileTab;
+
+        updateClocks();
+        setInterval(updateClocks, 1000);
+
+        applyHeaderMeta(currentMarketData);
+        initChartSymbolBar();
+        initTabsAndActions();
+
+        renderSummaryCards(currentMarketData);
+        renderNewsFeed(currentMarketData);
+
+        // Mount TradingView widgets (lazy-mounted on mobile to avoid 0px hidden iframes)
+        renderTickerTape();
+        requestAnimationFrame(ensureVisibleWidgetsMounted);
+      }
+
+      function start() {
+        loadMarketDataScript((data) => init(data));
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", start);
+      } else {
+        start();
+      }
+    })();
+  </script>
+</body>
+</html>
