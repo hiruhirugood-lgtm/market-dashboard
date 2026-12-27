@@ -1,0 +1,32 @@
+[
+  {
+    "symbol": "VIG",
+    "name": "バンガード・米国増配株式ETF",
+    "market": "US",
+    "note": "米国連続増配株コアETF"
+  },
+  {
+    "symbol": "VYM",
+    "name": "バンガード・米国高配当株式ETF",
+    "market": "US",
+    "note": "米国高配当株ETF"
+  },
+  {
+    "symbol": "GLD",
+    "name": "SPDR ゴールド・シェア",
+    "market": "US",
+    "note": "金現物連動ETF・インフレヘッジ"
+  },
+  {
+    "symbol": "8306.T",
+    "name": "三菱UFJフィナンシャル・グループ",
+    "market": "JP",
+    "note": "国内メガバンク首位・金利上昇恩恵"
+  },
+  {
+    "symbol": "8035.T",
+    "name": "東京エレクトロン",
+    "market": "JP",
+    "note": "半導体製造装置大手"
+  }
+]
